@@ -4,14 +4,21 @@ import static java.time.DayOfWeek.MONDAY;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.university.enrollment.support.ApiTest;
+import jakarta.persistence.EntityManagerFactory;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /** 학생, 강좌, 교수, 학과 목록 조회. */
 class ListApiTest extends ApiTest {
+
+    @Autowired
+    private EntityManagerFactory entityManagerFactory;
 
     @Test
     @DisplayName("1-1 직원은 이름과 학번으로 학생을 찾고 신청 학점을 본다")
@@ -96,6 +103,28 @@ class ListApiTest extends ApiTest {
                     .containsExactly(id.intValue());
         }
         assertThat(get("/courses?departmentId=2&keyword=ZZQ777").<List<?>>get("$.content")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("강좌 목록은 SQL 한 번으로 조회하고, 현재 인원은 신청과 취소 직후의 값이다")
+    void readsOnlyEnrolledCountFromDatabase() {
+        String student = data.student();
+        Long course = data.course(data.professor("인원교수"), "인원확인", 3, 30, time(MONDAY, "09:00", "10:30"));
+        String path = "/courses?departmentId=1&keyword=" + encode("인원확인");
+
+        enroll(student, course);
+        assertThat(get(path).<List<Integer>>get("$.content[*].enrolled")).containsExactly(1);
+        cancel(student, course);
+
+        Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
+        statistics.setStatisticsEnabled(true);
+        try {
+            statistics.clear();
+            assertThat(get(path).<List<Integer>>get("$.content[*].enrolled")).containsExactly(0);
+            assertThat(statistics.getPrepareStatementCount()).isEqualTo(1);
+        } finally {
+            statistics.setStatisticsEnabled(false);
+        }
     }
 
     @Test

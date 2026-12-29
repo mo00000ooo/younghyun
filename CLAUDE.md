@@ -15,6 +15,7 @@
 - 신청은 학생 행 잠금, 규칙 검사, 내역과 이력 저장, 현재 인원 증가 순서로 처리한다. 이유는 `docs/REQUIREMENTS.md` 4장에 있다.
 - 현재 인원은 `CourseRepository`의 `takeSeat`, `releaseSeat`로만 바꾼다. 엔티티에서 읽고 고치면 정원을 초과한다.
 - 신청 규칙은 `EnrollmentRule` 구현체로 추가한다.
+- `CourseCatalog`에는 바뀌지 않는 강좌 정보만 둔다. 현재 인원은 넣지 않는다. 강좌를 바꾸는 기능을 만들면 `refresh()`를 호출한다.
 - 고친 뒤 `EnrollmentConcurrencyTest`를 통과시키고, 잠금을 뺐을 때 실패하는지도 확인한다.
 
 ## 작업 방식

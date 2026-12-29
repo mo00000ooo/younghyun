@@ -1,32 +1,28 @@
 package com.university.enrollment.course;
 
+import java.util.Collection;
 import java.util.List;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface CourseRepository extends JpaRepository<Course, Long> {
 
-    @Query(value = """
-            select c from Course c join fetch c.department join fetch c.professor p
-            where (lower(c.name) like :pattern escape '!'
-                or lower(c.code) like :pattern escape '!'
-                or lower(p.name) like :pattern escape '!')
-              and (:departmentId is null or c.department.id = :departmentId)
-              and (:professorId is null or p.id = :professorId)
+    record EnrolledCount(Long courseId, int enrolled) {
+    }
+
+    @Query("""
+            select distinct c from Course c
+            join fetch c.department join fetch c.professor left join fetch c.classTimes
             order by c.id
-            """,
-            countQuery = """
-            select count(c) from Course c join c.professor p
-            where (lower(c.name) like :pattern escape '!'
-                or lower(c.code) like :pattern escape '!'
-                or lower(p.name) like :pattern escape '!')
-              and (:departmentId is null or c.department.id = :departmentId)
-              and (:professorId is null or p.id = :professorId)
             """)
-    Page<Course> search(String pattern, Long departmentId, String professorId, Pageable pageable);
+    List<Course> findAllWithDetails();
+
+    @Query("""
+            select new com.university.enrollment.course.CourseRepository$EnrolledCount(c.id, c.enrolled)
+            from Course c where c.id in :courseIds
+            """)
+    List<EnrolledCount> findEnrolledCounts(Collection<Long> courseIds);
 
     /** 학생이 지금 신청한 강좌를 강의 시간, 담당 교수와 함께 가져온다. */
     @Query("""

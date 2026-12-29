@@ -2,6 +2,7 @@ package com.university.enrollment.support;
 
 import com.university.enrollment.course.ClassTime;
 import com.university.enrollment.course.Course;
+import com.university.enrollment.course.CourseCatalog;
 import com.university.enrollment.department.Department;
 import com.university.enrollment.professor.Professor;
 import com.university.enrollment.student.Student;
@@ -20,8 +21,10 @@ public class TestData {
 
     private final EntityManager entityManager;
     private final TransactionTemplate transaction;
+    private final CourseCatalog catalog;
 
-    TestData(EntityManager entityManager, TransactionTemplate transaction) {
+    TestData(EntityManager entityManager, TransactionTemplate transaction, CourseCatalog catalog) {
+        this.catalog = catalog;
         this.entityManager = entityManager;
         this.transaction = transaction;
     }
@@ -58,11 +61,13 @@ public class TestData {
 
     public Long course(String code, String section, String professorId, String name,
                        int credits, int capacity, ClassTime... times) {
-        return transaction.execute(status -> {
+        Long id = transaction.execute(status -> {
             Course course = new Course(code, section, name, credits, capacity,
                     entityManager.find(Professor.class, professorId), List.of(times));
             entityManager.persist(course);
             return course.getId();
         });
+        catalog.refresh();
+        return id;
     }
 }

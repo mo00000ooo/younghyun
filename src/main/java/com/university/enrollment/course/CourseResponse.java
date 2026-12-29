@@ -4,11 +4,10 @@ record CourseResponse(
         Long id, String code, String section, String name, int credits, int capacity, int enrolled, String schedule,
         Long departmentId, String departmentName, String professorId, String professorName) {
 
-    static CourseResponse from(Course course) {
+    static CourseResponse of(CourseInfo course, int enrolled) {
         return new CourseResponse(
-                course.getId(), course.getCode(), course.getSection(), course.getName(),
-                course.getCredits(), course.getCapacity(), course.getEnrolled(), course.schedule(),
-                course.getDepartment().getId(), course.getDepartment().getName(),
-                course.getProfessor().getId(), course.getProfessor().getName());
+                course.id(), course.code(), course.section(), course.name(),
+                course.credits(), course.capacity(), enrolled, course.schedule(),
+                course.departmentId(), course.departmentName(), course.professorId(), course.professorName());
     }
 }
