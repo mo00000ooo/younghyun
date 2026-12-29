@@ -1,0 +1,19 @@
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# 빌드 결과물
+build/
+out/
+.gradle/
+*.log
+
+# 비밀 정보와 로컬 설정
+.env
+.env.*
+.claude/settings.local.json
+
+# Python 캐시 (프롬프트 기록 훅)
+__pycache__/
