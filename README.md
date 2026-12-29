@@ -2,7 +2,7 @@
 
 정원이 1명 남은 강좌에 100명이 동시에 신청해도 정확히 1명만 성공하는 것을 목표로 하는 수강신청 REST API 서버입니다.
 
-> 현재 상태: 서버 뼈대와 `GET /health`까지 구현됨
+> 현재 상태: 조회, 수강신청, 수강취소, 시간표 기능 구현됨. 부하 테스트는 아직 하지 않음
 
 ## 요구 환경
 
@@ -50,12 +50,36 @@ SERVER_PORT=8081 ./gradlew bootRun
 curl -i http://localhost:8080/health
 ```
 
-준비가 끝나면 `200 OK`와 `{"status":"UP"}`을 반환합니다.
+준비가 끝나면 `200 OK`와 `{"status":"UP"}`을 반환합니다. 이때 학과 15개, 교수 150명, 강좌 540개, 학생 10,200명의 초기 데이터가 준비되어 있습니다.
+
+## 사용해 보기
+
+로그인 대신 요청 헤더로 사용자를 알립니다. 역할은 `STUDENT`, `PROFESSOR`, `STAFF`입니다.
+
+```bash
+curl 'http://localhost:8080/courses?size=5'
+```
+
+```bash
+curl 'http://localhost:8080/students?size=5' -H 'X-User-Id: staff1' -H 'X-User-Role: STAFF'
+```
+
+```bash
+curl -X POST http://localhost:8080/enrollments -H 'X-User-Id: 20240001' -H 'X-User-Role: STUDENT' -H 'Content-Type: application/json' -d '{"courseId": 1}'
+```
+
+강좌 1번은 자리가 1개 남은 상태로 시작하므로 마지막 한 자리 경쟁을 바로 시험할 수 있습니다. 전체 API는 [API 명세](docs/API.md)에 있습니다.
 
 ## 테스트
 
 ```bash
 ./gradlew test
+```
+
+동시성 테스트만 실행하려면 다음 명령을 씁니다.
+
+```bash
+./gradlew test --tests '*EnrollmentConcurrencyTest'
 ```
 
 ## 문서
